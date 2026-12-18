@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teorema de Poynting - UNP</title>
+  <link rel="stylesheet" href="styles.css?v=2">
+  <!-- Motor tipográfico matemático KaTeX (Renderizado HD con fuentes reales) -->
+    <!-- Motor tipográfico matemático KaTeX (Espera a que cargue el CSS antes de dibujar) -->
+  <script>
+    const base = 'https://cdn.' + 'jsdelivr.net/npm/katex@0.16.11/dist/';
+    const kCss = document.createElement('link');
+    kCss.rel = 'stylesheet';
+    kCss.href = base + 'katex.min.css';
+    kCss.onload = () => {
+      const kJs = document.createElement('script');
+      kJs.src = base + 'katex.min.js';
+      kJs.onload = () => {
+        const kAuto = document.createElement('script');
+        kAuto.src = base + 'contrib/auto-render.min.js';
+        kAuto.onload = () => {
+          renderMathInElement(document.body, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        };
+        document.head.appendChild(kAuto);
+      };
+      document.head.appendChild(kJs);
+    };
+    document.head.appendChild(kCss);
+  </script>
+</head>
+<body class="dark-mode">
+  <header>
+    <div class="header-contenido">
+      <a href="https://unp.edu.pe" target="_blank" rel="noopener noreferrer" class="link-logo" title="Ir al portal oficial de la Universidad Nacional de Piura">
+        <img src="logo_unp.png" alt="Escudo Universidad Nacional de Piura" class="logo-unp">
+      </a>
+      
+      <div class="header-textos">
+        <p class="uni">UNIVERSIDAD NACIONAL DE PIURA</p>
+        <h1>TEOREMA DE POYNTING Y CONSERVACIÓN DE LA ENERGÍA</h1>
+      </div>
+
+      <!-- Botón de silueta Luna / Sol (SVG) -->
+      <button type="button" id="btnTema" class="btn-tema" title="Cambiar entre modo oscuro y claro" aria-label="Cambiar tema">
+        <svg id="iconoSol" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg id="iconoLuna" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <!-- Panel izquierdo: Simulación 2D / 3D y controles -->
+    <section class="panel-simulacion" id="contenedorCanvas">
+      <div class="canvas-wrapper">
+        <canvas id="canvasOnda" width="760" height="400"></canvas>
+
+        <!-- Selector Modo 2D / 3D arriba a la izquierda -->
+        <div class="selector-modo">
+          <button type="button" class="btn-modo active" id="btnModo3D">Modo 3D</button>
+          <button type="button" class="btn-modo" id="btnModo2D">Modo 2D</button>
+        </div>
+
+        <!-- Botones de Zoom con Lupa arriba al centro (solo Modo 3D) -->
+        <div class="controles-zoom" id="barraZoom3D">
+          <button type="button" class="btn-zoom" id="btnZoomIn" title="Acercar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              <line x1="11" y1="8" x2="11" y2="14"></line>
+              <line x1="8" y1="11" x2="14" y2="11"></line>
+            </svg>
+          </button>
+          <button type="button" class="btn-zoom" id="btnZoomOut" title="Alejar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              <line x1="8" y1="11" x2="14" y2="11"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Botón de Pantalla Completa arriba a la derecha -->
+        <button type="button" id="btnFullscreen" title="Pantalla Completa">⛶ Pantalla Completa</button>
+
+        <!-- Barra inferior 3D: Centrar y Planos -->
+        <div class="vistas-3d" id="barraVistas3D">
+          <button type="button" class="btn-vista" id="vistaIso">Centrar Vista</button>
+          <button type="button" class="btn-vista" id="vistaLateral">Plano E–Z</button>
+          <button type="button" class="btn-vista" id="vistaSuperior">Plano H–Z</button>
+          <button type="button" class="btn-vista" id="vistaFrontal">Frontal (E⊥H)</button>
+        </div>
+      </div>
+
+      <div class="leyenda">
+        <span class="e-color">➔ Campo Eléctrico ($\vec{E}$)</span>
+        <span class="h-color">➔ Campo Magnético ($\vec{H}$)</span>
+        <span class="s-color">➔ Vector de Poynting ($\vec{S} = \vec{E} \times \vec{H}$)</span>
+      </div>
+
+      <!-- Escenarios rápidos -->
+      <div class="escenarios">
+        <span class="esc-titulo">Escenarios rápidos:</span>
+        <button type="button" class="btn-esc" id="btnVacio">Caso 1: Vacío ideal ($\sigma = 0$)</button>
+        <button type="button" class="btn-esc" id="btnPerdidas">Caso 2: Medio con pérdidas ($\sigma > 0$)</button>
+      </div>
+
+      <div class="controles">
+        <div class="control-item">
+          <div class="label-con-input">
+            <label for="inputE">Amplitud $E_0$ <span class="rango-hint">(0–1000 V/m)</span>:</label>
+            <input type="number" id="inputE" min="0" max="1000" value="250" placeholder="0">
+          </div>
+          <input type="range" id="sliderE" min="0" max="1000" value="250">
+        </div>
+
+        <div class="control-item">
+          <label for="sliderW">Frecuencia $\omega$ (rad/s): <strong id="valW">2.0</strong></label>
+          <input type="range" id="sliderW" min="0.5" max="5" step="0.1" value="2.0">
+        </div>
+
+        <div class="control-item">
+          <label for="sliderSigma">Conductividad $\sigma$ (Pérdidas): <strong id="valSigma">0.000</strong></label>
+          <input type="range" id="sliderSigma" min="0" max="0.015" step="0.001" value="0">
+        </div>
+
+        <button type="button" id="btnPausa">Pausar / Reanudar</button>
+      </div>
+    </section>
+    <!-- Panel derecho: Teoría por pestañas con tipografía KaTeX HD -->
+    <aside class="panel-teoria">
+      <h2>Formulación Matemática y Leyenda</h2>
+
+      <!-- Botones de pestañas -->
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="integral">Integral</button>
+        <button type="button" class="tab-btn" data-tab="diferencial">Diferencial</button>
+        <button type="button" class="tab-btn" data-tab="fasorial">Fasorial $\langle\vec{S}\rangle$</button>
+        <button type="button" class="tab-btn" data-tab="energia">Densidad $u$</button>
+      </div>
+
+      <!-- Contenido Pestaña 1: Integral -->
+      <div class="tab-content active" id="tab-integral">
+        <div class="formula">
+          $$-\oint_S (\vec{E} \times \vec{H}) \cdot d\vec{S} = \frac{\partial}{\partial t} \int_V (u_e + u_m) \, dV + \int_V (\vec{J} \cdot \vec{E}) \, dV$$
+        </div>
+        <ul class="leyenda-terminos">
+          <li><b>$-\oint_S (\vec{E} \times \vec{H}) \cdot d\vec{S}$:</b> Potencia electromagnética neta que <i>entra</i> a través de la superficie cerrada $S$ ($\text{W}$).</li>
+          <li><b>$\frac{\partial}{\partial t} \int_V (u_e + u_m) \, dV$:</b> Rapidez de cambio de la energía almacenada dentro del volumen $V$ ($\text{W}$).</li>
+          <li><b>$\int_V (\vec{J} \cdot \vec{E}) \, dV$:</b> Potencia óhmica disipada en calor por efecto Joule dentro de $V$ ($\text{W}$).</li>
+        </ul>
+      </div>
+
+      <!-- Contenido Pestaña 2: Diferencial -->
+      <div class="tab-content" id="tab-diferencial">
+        <div class="formula">
+          $$\nabla \cdot \vec{S} + \frac{\partial u}{\partial t} = -\vec{J} \cdot \vec{E}$$
+        </div>
+        <ul class="leyenda-terminos">
+          <li><b>$\nabla \cdot \vec{S}$:</b> Divergencia del vector de Poynting; flujo de potencia saliente por unidad de volumen ($\text{W/m}^3$).</li>
+          <li><b>$\frac{\partial u}{\partial t}$:</b> Variación temporal de la densidad de energía electromagnética total en un punto ($\text{W/m}^3$).</li>
+          <li><b>$-\vec{J} \cdot \vec{E}$:</b> Densidad de potencia entregada por el campo a las cargas libres (pérdida si $\vec{J} = \sigma\vec{E}$).</li>
+        </ul>
+      </div>
+
+      <!-- Contenido Pestaña 3: Fasorial -->
+      <div class="tab-content" id="tab-fasorial">
+        <div class="formula">
+          $$\vec{S}(t) = \vec{E} \times \vec{H} \qquad \longrightarrow \qquad \langle \vec{S} \rangle = \frac{1}{2} \operatorname{Re}\left(\vec{E}_s \times \vec{H}_s^*\right) = \frac{E_0^2}{2\eta} \, \widehat{a}_z$$
+        </div>
+        <ul class="leyenda-terminos">
+          <li><b>$\vec{S}(t)$:</b> Vector de Poynting instantáneo; oscila entre $0$ y el doble del promedio ($\text{W/m}^2$).</li>
+          <li><b>$\langle \vec{S} \rangle$:</b> Densidad de potencia promedio en el tiempo; es el valor medible por instrumentos ($\text{W/m}^2$).</li>
+          <li><b>$\eta$ (Eta):</b> Impedancia intrínseca del medio en Ohmios (en el vacío $\eta_0 \approx 376.73\ \Omega$).</li>
+        </ul>
+      </div>
+
+      <!-- Contenido Pestaña 4: Densidad de energía -->
+      <div class="tab-content" id="tab-energia">
+        <div class="formula">
+          $$u = u_e + u_m = \frac{1}{2}\varepsilon E^2 + \frac{1}{2}\mu H^2$$
+        </div>
+        <ul class="leyenda-terminos">
+          <li><b>$u_e = \frac{1}{2}\varepsilon E^2$:</b> Densidad de energía almacenada en el campo eléctrico ($\text{J/m}^3$).</li>
+          <li><b>$u_m = \frac{1}{2}\mu H^2$:</b> Densidad de energía almacenada en el campo magnético ($\text{J/m}^3$).</li>
+          <li><b>$\varepsilon, \mu$:</b> Permitividad eléctrica ($\text{F/m}$) y permeabilidad magnética ($\text{H/m}$) del medio.</li>
+        </ul>
+      </div>
+
+      <!-- Lecturas en tiempo real -->
+      <div class="lecturas">
+        <h3>Lecturas en la Simulación ($z = 0$)</h3>
+        <p>Flujo instantáneo $|\vec{S}(t)|$: <strong id="lecturaS">0.00</strong> W/m²</p>
+        <p>Flujo promedio $\langle\vec{S}\rangle$: <strong id="lecturaSprom">0.00</strong> W/m²</p>
+        <p>Potencia disipada ($\sigma E^2$): <strong id="lecturaJ">0.00</strong> W/m³</p>
+        <p>Potencia disipada promedio $\langle \sigma E^2 \rangle$: <strong id="lecturaJprom">0.00</strong> W/m³</p>
+      </div>
+    </aside>
+
+    <!-- Sección inferior: Calculadora interactiva de Poynting -->
+    <section class="panel-calculadora">
+      <h2>Calculadora Rápida de Onda Plana (Poynting)</h2>
+      <p class="sub-calc">Ingresa la amplitud del campo eléctrico (0–1000 V/m) y selecciona el medio para calcular los parámetros electromagnéticos:</p>
+
+      <div class="calc-grid">
+        <div class="calc-inputs">
+          <label for="calcE0">Amplitud Campo Eléctrico $E_0$ <span class="rango-hint">(0–1000 V/m)</span>:</label>
+          <input type="number" id="calcE0" value="100" min="0" max="1000" step="any" placeholder="0">
+
+          <label>Medio de propagación ($\varepsilon_r$):</label>
+          <div class="grid-medios" id="gridMedios">
+            <button type="button" class="btn-medio active" data-er="1">
+              <strong>Vacío / Aire</strong>
+              <span>$\varepsilon_r = 1$ | $\eta = 376.7\ \Omega$</span>
+            </button>
+            <button type="button" class="btn-medio" data-er="2.25">
+              <strong>Polietileno</strong>
+              <span>$\varepsilon_r = 2.25$ | $\eta = 251.2\ \Omega$</span>
+            </button>
+            <button type="button" class="btn-medio" data-er="4">
+              <strong>Vidrio / Cuarzo</strong>
+              <span>$\varepsilon_r = 4$ | $\eta = 188.4\ \Omega$</span>
+            </button>
+            <button type="button" class="btn-medio" data-er="81">
+              <strong>Agua destilada</strong>
+              <span>$\varepsilon_r = 81$ | $\eta = 41.9\ \Omega$</span>
+            </button>
+          </div>
+
+          <button type="button" id="btnCargarSim" class="btn-cargar-sim">↑ Cargar en Simulador</button>
+        </div>
+
+        <div class="calc-resultados" id="contenedorResultados">
+          <div class="res-box" data-card="H0">
+            <div class="res-header">
+              <div>
+                <span>Campo Magnético ($H_0$)</span>
+                <strong id="resH0">0.265 A/m</strong>
+              </div>
+              <button type="button" class="btn-volver" style="display: none;">← Volver a los 4 resultados</button>
+            </div>
+            <button type="button" class="btn-proc" data-target="H0">Ver procedimiento</button>
+            <div class="proc-detalle" id="proc-H0" style="display: none;"></div>
+          </div>
+
+          <div class="res-box" data-card="Sprom">
+            <div class="res-header">
+              <div>
+                <span>Flujo Promedio $\langle S \rangle$</span>
+                <strong id="resSprom">13.27 W/m²</strong>
+              </div>
+              <button type="button" class="btn-volver" style="display: none;">← Volver a los 4 resultados</button>
+            </div>
+            <button type="button" class="btn-proc" data-target="Sprom">Ver procedimiento</button>
+            <div class="proc-detalle" id="proc-Sprom" style="display: none;"></div>
+          </div>
+
+          <div class="res-box" data-card="Smax">
+            <div class="res-header">
+              <div>
+                <span>Flujo Pico Máximo<br>($S_{\text{max}}$)</span>
+                <strong id="resSmax">26.54 W/m²</strong>
+              </div>
+              <button type="button" class="btn-volver" style="display: none;">← Volver a los 4 resultados</button>
+            </div>
+            <button type="button" class="btn-proc" data-target="Smax">Ver procedimiento</button>
+            <div class="proc-detalle" id="proc-Smax" style="display: none;"></div>
+          </div>
+
+          <div class="res-box" data-card="Uprom">
+            <div class="res-header">
+              <div>
+                <span>Densidad Energía Promedio $\langle u \rangle$</span>
+                <strong id="resUprom">44.27 nJ/m³</strong>
+              </div>
+              <button type="button" class="btn-volver" style="display: none;">← Volver a los 4 resultados</button>
+            </div>
+            <button type="button" class="btn-proc" data-target="Uprom">Ver procedimiento</button>
+            <div class="proc-detalle" id="proc-Uprom" style="display: none;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
